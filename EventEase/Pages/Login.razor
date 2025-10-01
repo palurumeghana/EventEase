@@ -1,0 +1,26 @@
+@page "/login"
+@using EventEase.Services
+@inject SessionService SessionService
+@inject NavigationManager Navigation
+
+<h3>Login</h3>
+
+<div class="mb-3">
+    <label>Username:</label>
+    <InputText @bind-Value="userName" class="form-control" />
+</div>
+
+<button class="btn btn-primary" @onclick="LoginAsync">Login</button>
+
+@code {
+    private string userName = string.Empty;
+
+    private async Task LoginAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(userName))
+        {
+            await SessionService.SetUser(userName);
+            Navigation.NavigateTo("/"); // redirect after login
+        }
+    }
+}

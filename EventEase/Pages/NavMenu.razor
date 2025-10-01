@@ -1,0 +1,27 @@
+@using EventEase.Services
+@inject SessionService SessionService
+@inject NavigationManager Navigation
+
+<div class="nav-user-info">
+    @if (!string.IsNullOrEmpty(currentUser))
+    {
+        <span>Hello, @currentUser!</span>
+        <button class="btn btn-link" @onclick="LogoutAsync">Logout</button>
+    }
+</div>
+
+@code {
+    private string? currentUser;
+
+    protected override async Task OnInitializedAsync()
+    {
+        currentUser = await SessionService.GetUser();
+    }
+
+    private async Task LogoutAsync()
+    {
+        await SessionService.Logout();
+        currentUser = null;
+        Navigation.NavigateTo("/login");
+    }
+}

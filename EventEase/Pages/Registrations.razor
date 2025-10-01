@@ -1,0 +1,100 @@
+@page "/registrations"
+@using EventEase.Models
+@using EventEase.Services
+@inject EventService EventService
+@inject SessionService SessionService
+@inject NavigationManager Navigation
+
+<h3>My Registrations</h3>
+
+@if (string.IsNullOrEmpty(currentUser))
+{
+    <p>Redirecting to login...</p>
+}
+else if (registrations == null || !registrations.Any())
+{
+    <p class="text-muted">No registrations yet.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Seats</th>
+                <th>Attendance</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in registrations)
+            {
+                var isCheckedIn = attendance.Any(a => a.EventId == r.EventId && a.UserName == currentUser);
+
+                <tr>
+                    <td>@(events.FirstOrDefault(e => e.Id == r.EventId)?.Name)</td>
+                    <td>@r.Name</td>
+                    <td>@r.Email</td>
+                    <td>@r.NumberOfSeats</td>
+                    <td>
+                        @if (isCheckedIn)
+                        {
+                            <span class="text-success">Checked In ✔️</span>
+                        }
+                        else
+                        {
+                            <button class="btn btn-success btn-sm"
+                                    @onclick="() => MarkAttendance(r.EventId)">
+                                Check-In
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private string? currentUser;
+    private List<RegistrationModel> registrations = new();
+    private List<EventModel> events = new();
+    private List<AttendanceModel> attendance = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        currentUser = await SessionService.GetUser();
+
+        if (string.IsNullOrEmpty(currentUser))
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        // Load registrations for current user
+        var allRegs = await EventService.GetAllRegistrationsAsync();
+        registrations = allRegs.Where(r => r.UserName == currentUser).ToList();
+
+        // Load all events
+        events = await EventService.GetEventsAsync();
+
+        // Load all attendance records
+        attendance = await EventService.GetAllAttendanceAsync();
+    }
+
+    private async Task MarkAttendance(int eventId)
+    {
+        if (!string.IsNullOrEmpty(currentUser))
+        {
+            // Mark the user as checked-in
+            await EventService.MarkAttendanceAsync(eventId, currentUser);
+
+            // Refresh the attendance list
+            attendance = await EventService.GetAllAttendanceAsync();
+
+            // Refresh UI
+            StateHasChanged();
+        }
+    }
+}

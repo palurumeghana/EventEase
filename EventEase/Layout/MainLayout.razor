@@ -1,0 +1,57 @@
+﻿@inherits LayoutComponentBase
+@using EventEase.Services
+@inject SessionService SessionService
+@inject NavigationManager Navigation
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4 d-flex justify-content-between align-items-center">
+            <div>
+                <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+            </div>
+            
+            <div>
+                @if (!string.IsNullOrEmpty(currentUser))
+                {
+                    <span class="me-2">Hello, @currentUser!</span>
+                    <button class="btn btn-link p-0" @onclick="LogoutAsync">Logout</button>
+                }
+            </div>
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+@code {
+    private string? currentUser;
+
+    protected override async Task OnInitializedAsync()
+    {
+        currentUser = await SessionService.GetUser();
+        SessionService.OnUserChanged += UpdateUser;
+    }
+
+    private async void UpdateUser()
+    {
+        currentUser = await SessionService.GetUser();
+        StateHasChanged(); // force layout to re-render
+    }
+
+    private async Task LogoutAsync()
+    {
+        await SessionService.Logout();
+        Navigation.NavigateTo("/login");
+    }
+
+    public void Dispose()
+    {
+        SessionService.OnUserChanged -= UpdateUser;
+    }
+}
