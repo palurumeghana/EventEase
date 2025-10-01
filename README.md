@@ -139,7 +139,7 @@ EventEase is a Blazor WebAssembly application for managing events, user registra
 
 ### 9. **Technologies**
 - Blazor WebAssembly
-- .NET 8 (or latest)
+- .NET 9 
 - Blazored.LocalStorage for session storage
 - C# for backend logic in WebAssembly
 - HTML/CSS for layout and styling
